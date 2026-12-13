@@ -1,0 +1,17 @@
+{
+  "recipe_id": "splash_default",
+  "engine_name": "Splash (Inco AI, shipped defaults)",
+  "track": "default",
+  "model_id": "${MODEL_ID:-mlx-community/Qwen4-35B-A3B-4bit-text}",
+  "served_model_name": "${SERVED_MODEL_NAME:-qwen4-35b-a3b}",
+  "model_dir": "${MODEL_DIR}",
+  "memory_budget_gb": 48.0,
+  "ready_endpoint": "/v1/models",
+  "version_command": ["splash", "--version"],
+  "command": [
+    "splash", "serve",
+    "{model_dir}",
+    "--host", "{host}",
+    "--port", "{port}"
+  ]
+}

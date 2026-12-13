@@ -1,0 +1,17 @@
+{
+  "recipe_id": "ollama_default",
+  "engine_name": "Ollama (shipped defaults)",
+  "track": "default",
+  "model_id": "${MODEL_ID:-qwen3:4b}",
+  "served_model_name": "${SERVED_MODEL_NAME:-qwen3:4b}",
+  "model_dir": "${MODEL_DIR:-}",
+  "memory_budget_gb": 48.0,
+  "ready_endpoint": "/v1/models",
+  "version_command": ["ollama", "--version"],
+  "env": {
+    "OLLAMA_HOST": "{host}:{port}"
+  },
+  "command": [
+    "ollama", "serve"
+  ]
+}

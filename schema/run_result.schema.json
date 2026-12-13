@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/local-inference-bench/schema/run_result.schema.json",
+  "title": "Benchmark v3 Raw Run Result",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "bench_version",
+    "git",
+    "client_source_sha256",
+    "pack",
+    "target",
+    "model_physics",
+    "device_probe",
+    "host_before",
+    "host_after",
+    "repeats"
+  ],
+  "properties": {
+    "schema_version": { "const": "local_inference_bench_run_result_1" },
+    "bench_version": { "type": "string" },
+    "git": {
+      "type": "object",
+      "required": ["git_sha", "git_dirty"],
+      "properties": {
+        "git_sha": { "type": "string" },
+        "git_dirty": { "type": ["boolean", "null"] },
+        "repo_root": { "type": "string" }
+      }
+    },
+    "client_source_sha256": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "pack": {
+      "type": "object",
+      "required": ["pack_id", "pack_version", "tier", "pack_sha256", "profile", "scenarios_selected", "repeats_requested"],
+      "properties": {
+        "pack_id": { "type": "string" },
+        "pack_version": { "type": "string" },
+        "tier": { "enum": ["development", "unseen"] },
+        "pack_path": { "type": "string" },
+        "pack_sha256": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "profile": { "type": "string" },
+        "scenarios_selected": { "type": "array", "items": { "type": "string" } },
+        "repeats_requested": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["mode", "tokenizer", "output_buffer_tokens", "count_reasoning_tokens"],
+      "properties": {
+        "mode": { "enum": ["recipe", "base_url"] },
+        "base_url": { "type": ["string", "null"] },
+        "recipe": { "type": ["object", "null"] },
+        "recipe_path": { "type": ["string", "null"] },
+        "model_id": { "type": ["string", "null"] },
+        "model_dir": { "type": ["string", "null"] },
+        "tokenizer": {
+          "type": "object",
+          "required": ["backend", "template_sha256"]
+        },
+        "output_buffer_tokens": { "type": "integer", "minimum": 0 },
+        "count_reasoning_tokens": { "type": "boolean" }
+      }
+    },
+    "model_physics": { "type": ["object", "null"] },
+    "device_probe": { "type": ["object", "null"] },
+    "host_before": { "type": "object" },
+    "host_after": { "type": "object" },
+    "repeats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["repeat_index", "cold_start", "server_introspection", "memory", "scenarios"]
+      }
+    }
+  }
+}

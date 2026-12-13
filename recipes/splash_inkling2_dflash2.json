@@ -1,0 +1,25 @@
+{
+  "recipe_id": "inkling2_splash_dflash2",
+  "engine_name": "Splash (Inco AI + DFlash2, shipped defaults)",
+  "track": "default",
+  "model_id": "${MODEL_ID:-ink-ai/Inkling-2-Mini-NVFP4}",
+  "served_model_name": "${SERVED_MODEL_NAME:-ink-ai/Inkling-2-Mini-NVFP4}",
+  "model_dir": "${MODEL_DIR}",
+  "drafter": "${DRAFTER_ID:-incoai/Inkling-2-Mini-DFlash2}",
+  "extra_memory_gb": 0.9,
+  "memory_budget_gb": 36.0,
+  "declared_max_batch": 8,
+  "ready_endpoint": "/v1/models",
+  "include_usage": true,
+  "count_reasoning_tokens": true,
+  "version_command": [
+    "/bin/sh",
+    "-c",
+    "\"${SPLASH_DIR}/engine/splash\" --version 2>/dev/null || basename \"${SPLASH_DIR}\""
+  ],
+  "command": [
+    "/bin/sh",
+    "-c",
+    "mkdir -p '{run_dir}/splash_models' && PREPARED=$(env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"${SPLASH_DIR}\" \"${SPLASH_DIR}/python/bin/python3\" -B -m install.local '{model_dir}' --models '{run_dir}/splash_models' --draft-model \"${DRAFT_MODEL_DIR}\" --language-only) && exec env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"${SPLASH_DIR}\" \"${SPLASH_DIR}/python/bin/python3\" -B -m server.server \"$PREPARED\" --model '${SERVED_MODEL_NAME:-ink-ai/Inkling-2-Mini-NVFP4}' --binary \"${SPLASH_DIR}/engine/splash\" --host '{host}' --port '{port}' --max-concurrent-requests 8 --no-webui"
+  ]
+}

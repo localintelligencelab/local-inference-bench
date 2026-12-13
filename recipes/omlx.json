@@ -1,0 +1,18 @@
+{
+  "recipe_id": "omlx_default",
+  "engine_name": "oMLX (shipped defaults)",
+  "track": "default",
+  "model_id": "${MODEL_ID:-mlx-community/Qwen4-35B-A3B-4bit-text}",
+  "served_model_name": "${SERVED_MODEL_NAME:-Qwen4-35B-A3B-4bit-text}",
+  "model_dir": "${MODEL_DIR}",
+  "memory_budget_gb": 48.0,
+  "ready_endpoint": "/v1/models",
+  "version_command": ["omlx", "--version"],
+  "command": [
+    "omlx", "serve",
+    "--model-dir", "{model_dir}",
+    "--host", "{host}",
+    "--port", "{port}",
+    "--paged-ssd-cache-dir", "{ssd_cache_dir}"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "recipe_id": "uzu_default",
+  "engine_name": "trymirai/uzu (shipped defaults + speculator)",
+  "track": "default",
+  "model_id": "${MODEL_ID:-trymirai/Qwen4-35B-A3B-M}",
+  "served_model_name": "${SERVED_MODEL_NAME:-Qwen4-35B-A3B-M}",
+  "model_dir": "${MODEL_DIR}",
+  "weights_note": "Separate vendor-repacked weights (uzu format)",
+  "memory_budget_gb": 48.0,
+  "ready_endpoint": "/v1/models",
+  "version_command": ["uzu", "--version"],
+  "command": [
+    "uzu", "serve",
+    "{model_dir}",
+    "--host", "{host}",
+    "--port", "{port}"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "recipe_id": "mlx_lm_default",
+  "engine_name": "mlx_lm.server (stock default)",
+  "track": "default",
+  "model_id": "${MODEL_ID:-mlx-community/Qwen3-4B-Instruct-2507-4bit}",
+  "served_model_name": "${MODEL_DIR}",
+  "model_dir": "${MODEL_DIR}",
+  "memory_budget_gb": 48.0,
+  "ready_endpoint": "/v1/models",
+  "version_command": ["python3", "-c", "import mlx_lm, mlx.core as mx; print('mlx_lm', mlx_lm.__version__, 'mlx', mx.__version__)"],
+  "command": [
+    "mlx_lm.server",
+    "--model", "{model_dir}",
+    "--host", "{host}",
+    "--port", "{port}"
+  ]
+}

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Local Inference Bench — Open Local LLM Serving Benchmark</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --card: #121826;
+    --card-2: #171f31;
+    --border: rgba(148, 163, 184, 0.16);
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --c-splash: #38bdf8;
+    --c-omlx: #f59e0b;
+    --c-uzu: #facc15;
+    --c-mlx-lm: #fb7185;
+    --c-mlx-serve: #34d399;
+    --c-llama: #a78bfa;
+    --c-ollama: #94a3b8;
+    --grid: rgba(148, 163, 184, 0.14);
+    --tooltip: rgba(15, 23, 42, 0.96);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.12);
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --c-splash: #0284c7;
+      --c-omlx: #d97706;
+      --c-uzu: #ca8a04;
+      --c-mlx-lm: #e11d48;
+      --c-mlx-serve: #059669;
+      --c-llama: #7c3aed;
+      --c-ollama: #64748b;
+      --grid: rgba(15, 23, 42, 0.10);
+      --tooltip: rgba(255, 255, 255, 0.98);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 18px 56px;
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+  .eyebrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .tag {
+    display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    background: rgba(56, 189, 248, 0.16); color: var(--primary);
+  }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .sub { margin: 6px 0 0; font-size: 13px; color: var(--muted); max-width: 800px; }
+  .nav { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); }
+  .tab-btn {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    padding: 7px 14px; border-radius: 8px; font-size: 12.5px; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--card-2); border-color: var(--border); color: var(--fg); font-weight: 600; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .pill-group { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-right: 4px; }
+  .pill {
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer;
+  }
+  .pill.active { border-color: var(--primary); color: var(--fg); background: rgba(56, 189, 248, 0.14); font-weight: 600; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi-v { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .kpi-s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .kpi-note { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 920px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 10px 10px; text-align: right; font-size: 12.5px; vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+  tr.main-row:hover td { background: rgba(56, 189, 248, 0.05); }
+  .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .b-ok { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
+  .b-warn { background: rgba(245, 158, 11, 0.16); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .b-bad { background: rgba(251, 113, 133, 0.16); color: #fb7185; border: 1px solid rgba(251, 113, 133, 0.35); }
+  .b-info { background: rgba(56, 189, 248, 0.14); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.32); }
+  .b-mut { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid var(--border); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: middle; }
+  .subtext { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .inspect-btn {
+    margin-top: 5px; border: 1px solid var(--border); background: var(--card-2); color: var(--fg);
+    padding: 2px 8px; border-radius: 6px; font-size: 11px; cursor: pointer;
+  }
+  .inspect-btn:hover { border-color: var(--primary); color: var(--primary); }
+  tr.detail-row td { background: var(--card-2); text-align: left; padding: 12px 14px; font-size: 12px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 16px; }
+  .detail-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .detail-v { margin-top: 2px; word-break: break-word; }
+  .cond-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .cond-chip { font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 6px; border-radius: 5px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 12px; font-size: 12px; color: var(--muted); }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 60; display: none; max-width: 320px;
+    background: var(--tooltip); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px; font-size: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .hidden { display: none; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; background: var(--card-2); padding: 1px 5px; border-radius: 4px; }
+  footer { margin-top: 28px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">
+        <span class="tag">Local Intelligence Lab · v0.1</span>
+        <span class="mono" style="font-size:12px;color:var(--muted)" id="hw-spec-line">Open, Reproducible Local AI Serving Benchmark</span>
+      </div>
+      <h1>Local Inference Bench — Public Engine Leaderboard</h1>
+      <p class="sub">
+        Apples-to-apples local LLM serving measurements across single-stream chat, 8K/32K cold prefill, 12-turn scripted agent sessions, and concurrent <code>B=1/2/4/8</code> load curves — paired with <strong>sampled output agreement</strong>, cold startup latency, and unified memory + swap tracking.
+      </p>
+    </div>
+    <nav class="nav">
+      <button class="tab-btn active" data-tab="scorecard">1. Scorecard</button>
+      <button class="tab-btn" data-tab="pareto">2. Pareto Curve</button>
+      <button class="tab-btn" data-tab="method">3. Method &amp; Traps</button>
+    </nav>
+  </header>
+
+  <div class="filters">
+    <div class="pill-group" id="hw-pills"><span class="pill-label">Hardware</span></div>
+    <div class="pill-group" id="model-pills"><span class="pill-label">Model</span></div>
+    <div class="pill-group" id="tier-pills"><span class="pill-label">Tier</span></div>
+  </div>
+
+  <section id="tab-scorecard">
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div class="kpi-note" id="kpi-note"></div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Public Engine &amp; Config</th>
+              <th>Tier &amp; Provenance</th>
+              <th>Sampled Agreement</th>
+              <th>1-Stream Decode</th>
+              <th>4-Stream (8-Stream)</th>
+              <th>Prompt 32K</th>
+              <th>Agent Session</th>
+              <th>Peak Mem &amp; Startup</th>
+            </tr>
+          </thead>
+          <tbody id="score-body"></tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:12px">
+        <strong>Reading the table:</strong> Headline KPI cards above require <strong>same-weights, quality-qualified</strong> rows (<code>Exact</code> or <code>Near-exact</code> sampled agreement) and <code>≤5.0%</code> unrounded 3× repeat spread. Click <strong>Inspect &amp; Reproduce</strong> on any row to view its draft model, cold startup time, measured workload scenarios, per-condition agreement coverage, raw scorecard JSON, and reproduction recipe.
+      </p>
+    </div>
+  </section>
+
+  <section id="tab-pareto" class="hidden">
+    <div class="panel">
+      <h2 style="margin:0 0 4px;font-size:16px">Throughput vs. Interactivity Pareto Frontier (B=1 → B=2 → B=4 → B=8)</h2>
+      <p class="sub" style="margin:0 0 10px">
+        X-axis: <strong>Interactivity (E2E tok/s per concurrent stream)</strong>. Y-axis: <strong>Chip Throughput (aggregate tok/s across streams)</strong>. Up and to the right is strictly better. Hover any point for TTFT, concurrency, and sampled agreement class.
+      </p>
+      <div class="legend" id="pareto-legend"></div>
+      <div id="pareto-chart" style="width:100%;overflow-x:auto"></div>
+    </div>
+  </section>
+
+  <section id="tab-method" class="hidden">
+    <div class="grid-2">
+      <div class="panel">
+        <h3 style="margin-top:0;font-size:15px">1. Sampled Output Agreement vs. Task Sanity</h3>
+        <p class="sub">
+          On repeat 0, every request with a matching offline reference entry is compared up to its first token divergence against a stock BF16/FP32-margin reference (<code>Exact</code> = 0 non-near-tie flips over ≥1,000 positions; <code>Near-exact</code> ≤0.5%; <code>Lossy</code> &gt;0.5%; <code>Unverified</code> &lt;1,000 positions). This measures <strong>sampled prefix agreement</strong>, not end-to-end task accuracy; task-level sanity results are reported separately when run.
+        </p>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;font-size:15px">2. Trade-Offs Single Numbers Hide</h3>
+        <p class="sub">
+          Raw <code>tok/s</code> hides critical deployment trade-offs: speculative draft-model memory &amp; cold startup time (e.g. Splash <code>36.5 GB / 24.7s</code> vs. oMLX <code>26.4 GB / 6.2s</code> vs. mlx-lm <code>28.0 GB / 0.7s</code>), buffered SSE chunking (<code>17–20 tok/chunk</code>), silent macOS swap spills (<code>⚠️ SWAPPED</code>), and <code>&gt;5.0%</code> run-to-run spread (withheld uniformly on unrounded spread).
+        </p>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;font-size:15px">3. Hardware Floor Normalization</h3>
+        <p class="sub">
+          Single-stream decode is normalized against <code>measured_DRAM_BW / active_weight_bytes_per_token</code> (<code>× 1-Tok Floor</code>) so readers can compare engines relative to a chip's single-token memory ceiling. Multi-stream MoE decode models expected unique activated experts across concurrent streams.
+        </p>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;font-size:15px">4. Reproduce on Your Hardware (M4 Max First Call)</h3>
+        <p class="sub">
+          Can you reproduce the <code>Qwen3.6-35B-A3B</code> comparison on an <strong>M4 Max</strong> (or M1–M3, RTX 4090/5090, DGX Spark, Strix Halo)? Install with <code>pip install -e .</code> (Python 3.10+ &amp; <code>tokenizers</code> only), run any pinned recipe in <code>recipes/</code>, sanitize with <code>scripts/sanitize_scorecard.py</code>, and open a PR. Independently replicated rows receive a distinct <code>Replicated</code> provenance badge.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Local Intelligence Lab · Apache-2.0 · Zero proprietary telemetry</span>
+    <span>Data compiled from sanitized <code>results/**/*.json</code> scorecards · <a href="https://github.com/localintelligencelab/local-inference-bench" target="_blank" rel="noopener">GitHub Repo</a></span>
+  </footer>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+<script src="data.js"></script>
+<script>
+(function() {
+  const REPO_BLOB_BASE = "https://github.com/localintelligencelab/local-inference-bench/blob/main/";
+  const FAMILY_COLOR = {
+    splash: "var(--c-splash)",
+    omlx: "var(--c-omlx)",
+    uzu: "var(--c-uzu)",
+    mlx_lm: "var(--c-mlx-lm)",
+    mlx_serve: "var(--c-mlx-serve)",
+    llama_cpp: "var(--c-llama)",
+    ollama: "var(--c-ollama)",
+  };
+  let DATA = window.LOCAL_INFERENCE_BENCH_DATA || { rows: [] };
+  let state = { hw: null, model: null, tab: "scorecard", officialOnly: true, expanded: new Set() };
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function repoUrl(relPath) {
+    if (!relPath) return "#";
+    if (window.location.protocol === "file:") return "../" + relPath;
+    return REPO_BLOB_BASE + relPath;
+  }
+
+  function init(payload) {
+    DATA = payload;
+    const hws = [...new Set(DATA.rows.map(r => r.hardware_id))];
+    state.hw = hws.includes("m5-max-64gb") ? "m5-max-64gb" : (hws[0] || null);
+    const models = [...new Set(DATA.rows.filter(r => r.hardware_id === state.hw).map(r => r.model_slug))];
+    state.model = models.includes("qwen3.6-35b-a3b") ? "qwen3.6-35b-a3b" : (models[0] || null);
+    renderAll();
+  }
+
+  function filtered() {
+    return DATA.rows.filter(r =>
+      (!state.hw || r.hardware_id === state.hw) &&
+      (!state.model || r.model_slug === state.model) &&
+      (!state.officialOnly || !r.smoke_only)
+    );
+  }
+
+  function renderFilters() {
+    const hwWrap = document.getElementById("hw-pills");
+    const mWrap = document.getElementById("model-pills");
+    const tWrap = document.getElementById("tier-pills");
+    hwWrap.innerHTML = '<span class="pill-label">Hardware</span>';
+    mWrap.innerHTML = '<span class="pill-label">Model</span>';
+    tWrap.innerHTML = '<span class="pill-label">Tier</span>';
+    [
+      { label: "Official FULL 3×", val: true },
+      { label: "+ Smoke (n=1)", val: false },
+    ].forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "pill" + (state.officialOnly === opt.val ? " active" : "");
+      b.textContent = opt.label;
+      b.onclick = () => { state.officialOnly = opt.val; renderAll(); };
+      tWrap.appendChild(b);
+    });
+
+    const hwMap = new Map();
+    DATA.rows.forEach(r => hwMap.set(r.hardware_id, r.hardware_name));
+    hwMap.forEach((name, id) => {
+      const b = document.createElement("button");
+      b.className = "pill" + (state.hw === id ? " active" : "");
+      b.textContent = name;
+      b.onclick = () => {
+        state.hw = id;
+        const ms = [...new Set(DATA.rows.filter(r => r.hardware_id === id).map(r => r.model_slug))];
+        if (!ms.includes(state.model)) state.model = ms[0] || null;
+        renderAll();
+      };
+      hwWrap.appendChild(b);
+    });
+
+    const mMap = new Map();
+    DATA.rows.filter(r => !state.hw || r.hardware_id === state.hw).forEach(r => mMap.set(r.model_slug, r.model_display));
+    mMap.forEach((name, slug) => {
+      const b = document.createElement("button");
+      b.className = "pill" + (state.model === slug ? " active" : "");
+      b.textContent = name;
+      b.onclick = () => { state.model = slug; renderAll(); };
+      mWrap.appendChild(b);
+    });
+  }
+
+  function provBadge(p) {
+    if (p === "replicated") return '<span class="badge b-ok">Replicated</span>';
+    if (p === "reported") return '<span class="badge b-info">Community PR</span>';
+    return '<span class="badge b-mut">Author-run</span>';
+  }
+
+  function qualCell(r) {
+    const q = r.quality_class || "Unverified";
+    let badge = `<span class="badge b-mut">Unverified</span>`;
+    if (q === "Exact") {
+      badge = `<span class="badge b-ok">Exact</span>`;
+    } else if (q === "Near-exact") {
+      const pct = r.non_near_tie_flip_rate_pct != null ? ` (${r.non_near_tie_flip_rate_pct}%)` : "";
+      badge = `<span class="badge b-ok">Near-exact${pct}</span>`;
+    } else if (q === "Separate weights") {
+      badge = `<span class="badge b-warn">Separate weights</span>`;
+    } else if (q === "Lossy") {
+      const pct = r.non_near_tie_flip_rate_pct != null ? ` (${r.non_near_tie_flip_rate_pct}%)` : "";
+      badge = `<span class="badge b-bad">Lossy${pct}</span>`;
+    }
+
+    const covParts = [];
+    if (r.requests_compared != null) covParts.push(`${r.requests_compared} reqs`);
+    if (r.positions_compared != null && r.positions_compared > 0) covParts.push(`${Number(r.positions_compared).toLocaleString()} pos`);
+    if (r.non_near_tie_flips != null && r.positions_compared > 0) covParts.push(`${r.non_near_tie_flips} flips`);
+    const covLine = covParts.length
+      ? `<span class="subtext">${covParts.join(" · ")}</span>`
+      : `<span class="subtext">No reference match</span>`;
+
+    const taskLine = r.task_accuracy != null
+      ? `<span class="subtext"><span class="badge b-info">Tasks: ${Math.round(r.task_accuracy * 100)}%</span></span>`
+      : `<span class="subtext">Tasks: not run</span>`;
+
+    return badge + covLine + taskLine;
+  }
+
+  function renderKPIs(rows) {
+    const grid = document.getElementById("kpi-grid");
+    const note = document.getElementById("kpi-note");
+    if (!rows.length) { grid.innerHTML = ""; note.textContent = ""; return; }
+
+    // Headline KPI cards strictly require FULL 3x (non-smoke), quality-qualified same-weights rows.
+    const officialRows = rows.filter(r => !r.smoke_only);
+    const qualRows = officialRows.filter(r => r.quality_qualified);
+    const bestB1 = [...qualRows].filter(r => r.b1_tok_s != null && !r.b1_spread_flagged).sort((a, b) => b.b1_tok_s - a.b1_tok_s)[0];
+    const bestB4 = [...qualRows].filter(r => r.b4_chip_tok_s != null).sort((a, b) => b.b4_chip_tok_s - a.b4_chip_tok_s)[0];
+    const bestPre = [...qualRows].filter(r => r.doc32k_s != null).sort((a, b) => a.doc32k_s - b.doc32k_s)[0];
+    const bestMem = [...qualRows].filter(r => r.peak_mem_gb != null && r.peak_mem_gb > 0).sort((a, b) => a.peak_mem_gb - b.peak_mem_gb)[0];
+
+    // Raw fallback references (FULL 3x only; strictly labeled as non-qualified when qualRows lacks a winner).
+    const rawB1 = [...officialRows].filter(r => r.b1_tok_s != null && !r.b1_spread_flagged).sort((a, b) => b.b1_tok_s - a.b1_tok_s)[0];
+    const rawB4 = [...officialRows].filter(r => r.b4_chip_tok_s != null).sort((a, b) => b.b4_chip_tok_s - a.b4_chip_tok_s)[0];
+    const rawPre = [...officialRows].filter(r => r.doc32k_s != null).sort((a, b) => a.doc32k_s - b.doc32k_s)[0];
+    const rawMem = [...officialRows].filter(r => r.peak_mem_gb != null && r.peak_mem_gb > 0).sort((a, b) => a.peak_mem_gb - b.peak_mem_gb)[0];
+
+    const specRow = rows.find(r => r.dram_bw_gbs);
+    if (specRow) {
+      document.getElementById("hw-spec-line").textContent =
+        `${specRow.hardware_name} · ${specRow.dram_bw_gbs} GB/s DRAM · ${specRow.q4_tflops || "—"} TFLOPS Q4`;
+    }
+
+    const noQualSub = (rawRow, fmt) => rawRow
+      ? `No equal-quality winner (raw: ${fmt(rawRow)} · ${esc(rawRow.quality_class)})`
+      : `No equal-quality winner`;
+
+    grid.innerHTML = `
+      <div class="kpi">
+        <div class="kpi-k">Fastest Qualified 1-Stream</div>
+        <div class="kpi-v" style="color:var(--c-splash)">${bestB1 ? bestB1.b1_tok_s + " tok/s" : "—"}</div>
+        <div class="kpi-s">${bestB1 ? esc(bestB1.engine_label) + (bestB1.ttft_ms != null ? " · " + bestB1.ttft_ms + " ms TTFT" : "") : noQualSub(rawB1, r => r.b1_tok_s + " tok/s " + r.engine_label)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Fastest Qualified 4-Stream</div>
+        <div class="kpi-v" style="color:var(--c-mlx-serve)">${bestB4 ? bestB4.b4_chip_tok_s + " tok/s" : "—"}</div>
+        <div class="kpi-s">${bestB4 ? esc(bestB4.engine_label) + (bestB4.b8_chip_tok_s != null ? " (" + bestB4.b8_chip_tok_s + " at B8)" : "") : noQualSub(rawB4, r => r.b4_chip_tok_s + " tok/s " + r.engine_label)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Fastest Qualified 32K Prefill</div>
+        <div class="kpi-v" style="color:var(--c-uzu)">${bestPre ? bestPre.doc32k_s + " s" : "—"}</div>
+        <div class="kpi-s">${bestPre ? esc(bestPre.engine_label) : noQualSub(rawPre, r => r.doc32k_s + "s " + r.engine_label)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-k">Lowest Qualified Peak RAM</div>
+        <div class="kpi-v" style="color:var(--c-llama)">${bestMem ? bestMem.peak_mem_gb + " GB" : "—"}</div>
+        <div class="kpi-s">${bestMem ? esc(bestMem.engine_label) + (bestMem.cold_startup_s != null ? " · " + bestMem.cold_startup_s + "s startup" : "") : noQualSub(rawMem, r => r.peak_mem_gb + " GB " + r.engine_label)}</div>
+      </div>
+    `;
+
+    if (!qualRows.length) {
+      note.textContent = "Note: No FULL 3× row in this filter currently holds Exact or Near-exact sampled agreement on shared weights, so headline KPI cards are withheld above and raw configurations are listed transparently below.";
+    } else {
+      note.textContent = `Headline cards compare ${qualRows.length} FULL 3× quality-qualified same-weights configuration(s) with ≤5.0% single-stream spread (smoke runs are never eligible for headline cards).`;
+    }
+  }
+
+  function renderDetailRow(r) {
+    const conds = r.quality_per_condition
+      ? Object.entries(r.quality_per_condition).map(([k, v]) =>
+          `<span class="cond-chip">${esc(k)}: ${v.requests} req · ${v.positions} pos · ${v.non_near_tie_flips} flips</span>`
+        ).join("")
+      : `<span class="subtext">No per-condition reference breakdown recorded.</span>`;
+    const scenarios = (r.scenarios_selected && r.scenarios_selected.length) ? r.scenarios_selected.join(", ") : "—";
+    const recLink = r.reproduce_recipe
+      ? `<a href="${esc(repoUrl(r.reproduce_recipe))}" target="_blank" rel="noopener">${esc(r.reproduce_recipe)}</a>`
+      : "See recipes/";
+    const scLink = `<a href="${esc(repoUrl(r.result_file))}" target="_blank" rel="noopener">${esc(r.result_file)}</a>`;
+
+    return `
+      <tr class="detail-row">
+        <td colspan="8">
+          <div class="detail-grid">
+            <div>
+              <div class="detail-k">Target Weights &amp; Draft Model</div>
+              <div class="detail-v"><code>${esc(r.hf_repo || "unspecified")}</code></div>
+              <div class="detail-v" style="margin-top:4px">${r.drafter ? `Draft: <code>${esc(r.drafter)}</code>` : "Draft: None (standard autoregressive)"}${r.extra_memory_gb ? ` (+${r.extra_memory_gb} GB)` : ""}</div>
+            </div>
+            <div>
+              <div class="detail-k">Measured Workload &amp; Pack</div>
+              <div class="detail-v">Scenarios: <code>${esc(scenarios)}</code></div>
+              <div class="detail-v" style="margin-top:4px">Pack SHA: <code>${esc(r.pack_sha256_prefix || "—")}</code> · Repeats: <code>${r.n_repeats}</code></div>
+            </div>
+            <div>
+              <div class="detail-k">Startup, Memory &amp; Streaming</div>
+              <div class="detail-v">Cold startup: <strong>${r.cold_startup_s != null ? r.cold_startup_s + " s" : "—"}</strong> · TTFT p50: <strong>${r.ttft_ms != null ? r.ttft_ms + " ms" : "—"}</strong></div>
+              <div class="detail-v" style="margin-top:4px">Peak RAM: <strong>${r.peak_mem_gb != null ? r.peak_mem_gb + " GB" : "—"}</strong> · Max swap delta: <code>${r.max_swap_delta_mb != null ? r.max_swap_delta_mb + " MB" : "—"}</code>${r.tok_per_chunk != null ? ` · ${r.tok_per_chunk} tok/chunk` : ""}</div>
+            </div>
+            <div>
+              <div class="detail-k">Evidence &amp; Reproduction</div>
+              <div class="detail-v">Scorecard: ${scLink}</div>
+              <div class="detail-v" style="margin-top:4px">Recipe: ${recLink} · <a href="${esc(repoUrl("README.md"))}" target="_blank" rel="noopener">Quickstart</a></div>
+            </div>
+          </div>
+          <div style="margin-top:10px">
+            <div class="detail-k">Sampled Agreement Breakdown (Repeat 0, up to first mismatch per request)</div>
+            <div class="cond-chips">${conds}</div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function renderTable(rows) {
+    const tb = document.getElementById("score-body");
+    const sorted = [...rows].sort((a, b) => {
+      if (a.smoke_only !== b.smoke_only) return a.smoke_only ? 1 : -1;
+      if (a.quality_qualified !== b.quality_qualified) return a.quality_qualified ? -1 : 1;
+      const av = a.b1_spread_flagged ? -1 : (a.b1_tok_s || 0);
+      const bv = b.b1_spread_flagged ? -1 : (b.b1_tok_s || 0);
+      return bv - av;
+    });
+    tb.innerHTML = sorted.map(r => {
+      const col = FAMILY_COLOR[r.engine_family] || "var(--primary)";
+      const tier = r.smoke_only ? `<span class="badge b-mut">Smoke (n=${r.n_repeats})</span>` : `<span class="badge b-ok">FULL ${r.n_repeats}×</span>`;
+
+      let b1Main, b1Sub;
+      if (r.b1_spread_flagged) {
+        b1Main = `<span class="badge b-warn">Withheld (${r.b1_spread_pct}% &gt;5%)</span>`;
+        if (r.lc_b1_tok_s != null && !r.lc_b1_spread_flagged) {
+          b1Sub = `LC B=1: ${r.lc_b1_tok_s} tok/s (${r.lc_b1_spread_pct}% spread)`;
+        } else if (r.lc_b1_tok_s != null && r.lc_b1_spread_flagged) {
+          b1Sub = `LC B=1 also &gt;5% (${r.lc_b1_spread_pct}%)`;
+        } else {
+          b1Sub = `chat spread ${r.b1_spread_pct}%`;
+        }
+      } else {
+        b1Main = r.b1_tok_s != null ? `${r.b1_tok_s} tok/s` + (r.b1_x_floor ? ` (${r.b1_x_floor}×)` : "") : "—";
+        const parts = [];
+        if (r.b1_range) parts.push(`[${r.b1_range[0]}–${r.b1_range[1]}]`);
+        if (r.stream_buffered) parts.push(`buffered ${r.tok_per_chunk || "?"} tok/chunk · p99 ${r.p99_stall_ms || "?"}ms`);
+        else if (r.ttft_ms != null) parts.push(`TTFT ${r.ttft_ms}ms`);
+        b1Sub = parts.join(" · ");
+      }
+
+      const b4Main = r.b4_chip_tok_s != null ? `${r.b4_chip_tok_s} chip / ${r.b4_user_tok_s} usr` : "—";
+      const b4SubParts = [];
+      if (r.b8_chip_tok_s != null) b4SubParts.push(`B8: ${r.b8_chip_tok_s} chip`);
+      if (r.b4_x_floor != null) b4SubParts.push(`${r.b4_x_floor}× MoE floor`);
+      const b4Sub = b4SubParts.join(" · ");
+
+      const p32 = r.doc32k_s != null ? `${r.doc32k_s}s` + (r.doc32k_silicon_pct != null ? `<span class="subtext">${r.doc32k_silicon_pct}% silicon</span>` : "") : (r.doc8k_s != null ? `8K: ${r.doc8k_s}s` : "—");
+      const ag = r.agent_s != null
+        ? `${r.agent_s}s` + (r.agent_x_ideal != null ? ` (${r.agent_x_ideal}×)` : "") +
+          (r.agent_spread_flagged ? `<span class="subtext">${r.agent_spread_pct}% spread (&gt;5%)</span>` : "")
+        : "—";
+      const mem = r.peak_mem_gb != null
+        ? `${r.peak_mem_gb} GB` + (r.any_swapped ? ` <span class="badge b-bad">SWAPPED</span>` : "") +
+          (r.cold_startup_s != null ? `<span class="subtext">Startup: ${r.cold_startup_s}s</span>` : "")
+        : "—";
+
+      const isOpen = state.expanded.has(r.id);
+      const draftNote = r.drafter ? `Draft: ${r.drafter}` : "";
+      const subNotes = [r.hf_repo, draftNote, r.notes].filter(Boolean).join(" · ");
+
+      return `
+        <tr class="main-row">
+          <td>
+            <span class="dot" style="background:${col}"></span><strong>${esc(r.engine_label)}</strong>
+            <span class="subtext">${esc(subNotes)}</span>
+            <button class="inspect-btn" data-toggle="${esc(r.id)}">${isOpen ? "Hide details" : "Inspect &amp; Reproduce"}</button>
+          </td>
+          <td>${tier}<span class="subtext" style="margin-top:4px">${provBadge(r.provenance)}</span></td>
+          <td>${qualCell(r)}</td>
+          <td class="mono"><strong>${b1Main}</strong><span class="subtext">${b1Sub}</span></td>
+          <td class="mono">${b4Main}<span class="subtext">${b4Sub}</span></td>
+          <td class="mono">${p32}</td>
+          <td class="mono">${ag}</td>
+          <td class="mono">${mem}</td>
+        </tr>
+        ${isOpen ? renderDetailRow(r) : ""}
+      `;
+    }).join("");
+
+    tb.querySelectorAll(".inspect-btn").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.toggle;
+        if (state.expanded.has(id)) state.expanded.delete(id);
+        else state.expanded.add(id);
+        renderTable(rows);
+      };
+    });
+  }
+
+  function renderPareto(rows) {
+    const leg = document.getElementById("pareto-legend");
+    const box = document.getElementById("pareto-chart");
+    const tip = document.getElementById("tooltip");
+    const valid = rows.filter(r => r.load_curve && r.load_curve.length);
+    if (!valid.length) {
+      leg.innerHTML = "";
+      box.innerHTML = '<p class="sub">No load-curve points available for this filter yet.</p>';
+      return;
+    }
+    leg.innerHTML = valid.map(r => {
+      const col = FAMILY_COLOR[r.engine_family] || "var(--primary)";
+      return `<span><span class="dot" style="background:${col}"></span>${esc(r.engine_label)}</span>`;
+    }).join("");
+
+    const W = 900, H = 430, pad = { l: 64, r: 28, t: 24, b: 52 };
+    const pts = valid.flatMap(r => r.load_curve);
+    const maxX = Math.max(...pts.map(p => p.user_tok_s)) * 1.12;
+    const maxY = Math.max(...pts.map(p => p.chip_tok_s)) * 1.12;
+    const sx = x => pad.l + (x / maxX) * (W - pad.l - pad.r);
+    const sy = y => H - pad.b - (y / maxY) * (H - pad.t - pad.b);
+
+    let grid = "";
+    for (let i = 0; i <= 5; i++) {
+      const yv = (maxY / 5) * i;
+      const y = sy(yv);
+      grid += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--grid)" />`;
+      grid += `<text x="${pad.l - 10}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${Math.round(yv)}</text>`;
+      const xv = (maxX / 5) * i;
+      const x = sx(xv);
+      grid += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="var(--grid)" />`;
+      grid += `<text x="${x}" y="${H - pad.b + 18}" text-anchor="middle" fill="var(--muted)" font-size="11">${Math.round(xv)}</text>`;
+    }
+
+    let series = "";
+    valid.forEach((r, idx) => {
+      const col = FAMILY_COLOR[r.engine_family] || "var(--primary)";
+      const lc = [...r.load_curve].sort((a, b) => a.b - b.b);
+      const d = lc.map((p, i) => `${i === 0 ? "M" : "L"}${sx(p.user_tok_s).toFixed(1)},${sy(p.chip_tok_s).toFixed(1)}`).join(" ");
+      series += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" opacity="0.92" />`;
+      lc.forEach(p => {
+        const cx = sx(p.user_tok_s).toFixed(1);
+        const cy = sy(p.chip_tok_s).toFixed(1);
+        series += `<circle class="pt" data-r="${idx}" data-b="${p.b}" cx="${cx}" cy="${cy}" r="6" fill="${col}" stroke="var(--bg)" stroke-width="2" style="cursor:pointer" />`;
+        series += `<text x="${Number(cx) + 8}" y="${Number(cy) - 6}" fill="var(--muted)" font-size="10.5">B${p.b}</text>`;
+      });
+    });
+
+    box.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block">
+        ${grid}
+        <text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="600">Interactivity — E2E Stream Speed (tok/s/stream)</text>
+        <text x="16" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="600" transform="rotate(-90 16 ${H / 2})">Chip Throughput (aggregate tok/s)</text>
+        ${series}
+      </svg>
+    `;
+
+    box.querySelectorAll(".pt").forEach(el => {
+      el.addEventListener("mousemove", e => {
+        const r = valid[Number(el.dataset.r)];
+        const p = r.load_curve.find(x => x.b === Number(el.dataset.b));
+        tip.innerHTML = `
+          <strong>${esc(r.engine_label)}</strong><br/>
+          Concurrency: <code>B=${p.b}</code><br/>
+          Aggregate throughput: <strong>${p.chip_tok_s} tok/s</strong><br/>
+          Per-stream speed: <strong>${p.user_tok_s} tok/s/stream</strong><br/>
+          TTFT p50: <strong>${p.ttft_p50_ms != null ? p.ttft_p50_ms + " ms" : "—"}</strong><br/>
+          Sampled agreement: <strong>${esc(r.quality_class)}</strong>
+        `;
+        tip.style.display = "block";
+        tip.style.left = (e.clientX + 14) + "px";
+        tip.style.top = (e.clientY + 14) + "px";
+      });
+      el.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    });
+  }
+
+  function renderAll() {
+    renderFilters();
+    const rows = filtered();
+    renderKPIs(rows);
+    renderTable(rows);
+    renderPareto(rows);
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["scorecard", "pareto", "method"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== btn.dataset.tab);
+      });
+    };
+  });
+
+  if (DATA.rows && DATA.rows.length) {
+    init(DATA);
+  } else {
+    fetch("data.json").then(r => r.json()).then(init).catch(() => init({ rows: [] }));
+  }
+})();
+</script>
+</body>
+</html>

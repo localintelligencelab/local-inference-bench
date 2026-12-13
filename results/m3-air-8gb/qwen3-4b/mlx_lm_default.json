@@ -1,0 +1,200 @@
+{
+  "schema_version": "local_inference_bench_scorecard_1",
+  "smoke_only": false,
+  "pack": {
+    "pack_id": "public_pack_v1",
+    "pack_version": "3.0",
+    "pack_schema_version": "local_inference_bench_workload_pack_1",
+    "tier": "development",
+    "pack_path": "<local-path-redacted>",
+    "pack_sha256": "16be99cf68aa41b6fcab12f91013f99eadd90c9f2a5458fc486ffb0d3c87deab",
+    "profile": "full",
+    "smoke_only": false,
+    "scenarios_selected": [
+      "chat",
+      "document"
+    ],
+    "repeats_requested": 3,
+    "memory_budgets_gb": {
+      "4b_class": 14.0,
+      "35b_moe_class": 36.0,
+      "inkling2_mini_class": 36.0
+    }
+  },
+  "git": {
+    "git_sha": "unknown",
+    "git_dirty": null
+  },
+  "engine": {
+    "recipe_id": "air_mlx_lm_qwen3_4b",
+    "engine_name": "mlx-lm 0.32.0 (stock default \u00b7 DEV TIMING)",
+    "track": "default",
+    "model_id": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+    "drafter": null,
+    "weights_note": null,
+    "extra_memory_gb": null,
+    "memory_budget_gb": 4.0,
+    "peak_phys_footprint_gb_max": 5.473,
+    "within_memory_budget": false,
+    "any_swapped": true,
+    "max_swap_delta_mb": 1162.57,
+    "engine_source_sha256": {},
+    "cold_startup_s": {
+      "median": 0.8882,
+      "min": 0.868,
+      "max": 0.9425,
+      "spread_pct": 8.39,
+      "spread_flagged": true,
+      "n_repeats": 3
+    },
+    "weight_content_hashes": {
+      "model.safetensors": "sha256:2a73c6c248601ab904e035548abd8e6abb65ea27dcb5f342fb0a8910eb44173f"
+    },
+    "bits": 4,
+    "quant_format": "mlx_q4"
+  },
+  "quality": {
+    "quality_class": "Unverified",
+    "reason": "insufficient_positions",
+    "positions_compared": 258,
+    "non_near_tie_flips": 1,
+    "non_near_tie_flip_rate": 0.003876,
+    "task_accuracy": null,
+    "task_total": 0,
+    "task_sanity_passed": null
+  },
+  "host_busy_flagged": false,
+  "five_line_summary": {
+    "1_agent_session": null,
+    "2_swarm": {},
+    "3_chat": {
+      "status": "ok",
+      "any_void": false,
+      "any_template_differs": false,
+      "any_unverified_work": false,
+      "ttft_ms": {
+        "median": 291.47,
+        "min": 289.9,
+        "max": 292.58,
+        "spread_pct": 0.92,
+        "spread_flagged": false,
+        "n_repeats": 3
+      },
+      "e2e_user_tok_s": {
+        "median": 30.35,
+        "min": 30.19,
+        "max": 30.55,
+        "spread_pct": 1.19,
+        "spread_flagged": false,
+        "n_repeats": 3
+      },
+      "decode_user_tok_s": {
+        "median": 31.57,
+        "min": 31.48,
+        "max": 31.76,
+        "spread_pct": 0.89,
+        "spread_flagged": false,
+        "n_repeats": 3
+      },
+      "mean_effective_itl_ms": {
+        "median": 31.652,
+        "min": 31.463,
+        "max": 31.75,
+        "spread_pct": 0.91,
+        "spread_flagged": false,
+        "n_repeats": 3
+      },
+      "inter_chunk_stall_p99_ms": {
+        "median": 61.51,
+        "min": 61.06,
+        "max": 64.4,
+        "spread_pct": 5.43,
+        "spread_flagged": true,
+        "n_repeats": 3
+      },
+      "median_tokens_per_chunk": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "spread_pct": 0.0,
+        "spread_flagged": false,
+        "n_repeats": 3
+      },
+      "tokens_per_pass": {
+        "median": 1.01,
+        "min": 1.01,
+        "max": 1.01,
+        "spread_pct": 0.0,
+        "spread_flagged": false,
+        "n_repeats": 3
+      },
+      "passes_per_s": {
+        "median": 31.35,
+        "min": 31.21,
+        "max": 31.42,
+        "spread_pct": 0.67,
+        "spread_flagged": false,
+        "n_repeats": 3
+      },
+      "single_stream_limit_diagnostic": {
+        "context_tokens": 99,
+        "bytes_per_token": 2277498144,
+        "weight_bytes": 2262900000,
+        "kv_bytes": 14598144,
+        "gdn_rw_bytes": 0,
+        "swa_bytes": 0,
+        "ple_bytes": 0,
+        "bw_bound_tok_s": 41.01,
+        "bound_kind": "single_stream_memory_bandwidth_bound",
+        "decode_limit_share_pct": 76.98,
+        "x_1tok_floor": 0.77,
+        "stream_buffered": false,
+        "passes_per_s": 31.35,
+        "tokens_per_pass": 1.01,
+        "pass_bw_share_pct": 76.4,
+        "above_100pct_flag": null
+      }
+    },
+    "4_document": {
+      "32k": {
+        "status": "not_supported_by_recipe"
+      },
+      "8k": {
+        "any_void": true,
+        "any_template_differs": false,
+        "ttft_s": {
+          "median": null,
+          "min": null,
+          "max": null,
+          "spread_pct": null,
+          "spread_flagged": false,
+          "n_repeats": 0
+        },
+        "e2e_user_tok_s": {
+          "median": null,
+          "min": null,
+          "max": null,
+          "spread_pct": null,
+          "spread_flagged": false,
+          "n_repeats": 0
+        },
+        "prefill_compute_estimate": null
+      }
+    },
+    "5_load_curve": {
+      "chat": {},
+      "doc_8k": {}
+    }
+  },
+  "public_meta": {
+    "hardware_id": "m3-air-8gb",
+    "hardware_name": "MacBook Air M3 (8 GB, fanless)",
+    "model_slug": "qwen3-4b",
+    "model_display": "Qwen3-4B-Instruct-2507 (4-bit)",
+    "engine_family": "mlx_lm",
+    "engine_label": "mlx-lm 0.32.0 (stock default \u00b7 DEV TIMING)",
+    "hf_repo": "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+    "notes": "DEV TIMING, exclusive, not quiet-verified (on AC power, fanless M3, 93.4 GB/s measured DRAM). B=1 Chat 31.6 [31.5\u201331.8] tok/s (0.9% spread, 0.77x DRAM floor, TTFT 291 ms); 8K cold doc spiked to 5.5 GB and swapped on 8 GB RAM.",
+    "provenance": "measured"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "recipe_id": "llama_cpp_unsloth",
+  "engine_name": "llama.cpp (llama-server + Unsloth GGUF)",
+  "track": "default",
+  "model_id": "${MODEL_ID:-unsloth/Qwen3-4B-Instruct-2507-GGUF}",
+  "served_model_name": "${SERVED_MODEL_NAME:-qwen3-4b-unsloth-q4km}",
+  "model_dir": "${MODEL_DIR}",
+  "memory_budget_gb": 48.0,
+  "ready_endpoint": "/v1/models",
+  "version_command": ["llama-server", "--version"],
+  "command": [
+    "llama-server",
+    "-m", "${GGUF_PATH}",
+    "--host", "{host}",
+    "--port", "{port}",
+    "-ngl", "999",
+    "-fa", "on",
+    "-np", "${PARALLEL_SLOTS:-8}",
+    "-c", "${CTX_SIZE:-65536}"
+  ]
+}

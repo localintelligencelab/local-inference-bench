@@ -1,0 +1,27 @@
+{
+  "recipe_id": "qwen36_omlx_default",
+  "engine_name": "oMLX (shipped defaults)",
+  "track": "default",
+  "model_id": "${MODEL_ID:-mlx-community/Qwen3.6-35B-A3B-4bit}",
+  "served_model_name": "${SERVED_MODEL_NAME:-qwen36-35b}",
+  "model_dir": "${MODEL_DIR}",
+  "memory_budget_gb": 38.0,
+  "declared_max_batch": 8,
+  "ready_endpoint": "/v1/models",
+  "include_usage": true,
+  "count_reasoning_tokens": true,
+  "request_extra": {
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "version_command": [
+    "omlx",
+    "--version"
+  ],
+  "command": [
+    "/bin/sh",
+    "-c",
+    "mkdir -p '{run_dir}/models' '{run_dir}/base' && ln -sfn '{model_dir}' '{run_dir}/models/${SERVED_MODEL_NAME:-qwen36-35b}' && exec omlx serve --model-dir '{run_dir}/models' --base-path '{run_dir}/base' --host '{host}' --port '{port}' --max-concurrent-requests 8 --log-level info"
+  ]
+}

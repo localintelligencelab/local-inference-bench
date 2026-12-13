@@ -1,0 +1,464 @@
+{
+  "schema_version": "local_inference_bench_scorecard_1",
+  "smoke_only": true,
+  "pack": {
+    "pack_id": "public_pack_v1",
+    "pack_version": "2.0.0",
+    "pack_schema_version": "local_inference_bench_workload_pack_1",
+    "tier": "development",
+    "pack_path": "<local-path-redacted>",
+    "pack_sha256": "21404d135efbbf89412afbb2502b5d24dc54f44acf95a087b37b3a7dd09f5040",
+    "profile": "quick",
+    "smoke_only": true,
+    "scenarios_selected": [
+      "chat",
+      "document",
+      "agent_session",
+      "swarm",
+      "load_curve"
+    ],
+    "repeats_requested": 1,
+    "memory_budgets_gb": {
+      "4b_class": 14.0,
+      "35b_moe_class": 36.0,
+      "inkling2_mini_class": 36.0
+    }
+  },
+  "git": {
+    "git_sha": "unknown",
+    "git_dirty": null
+  },
+  "engine": {
+    "recipe_id": "llama_server_qwen3_4b",
+    "engine_name": "llama.cpp (Unsloth Q4_K_M GGUF)",
+    "track": "default",
+    "model_id": "unsloth/Qwen3-4B-Instruct-2507-Q4_K_M",
+    "drafter": null,
+    "weights_note": "Separate quantization (GGUF Q4_K_M vs MLX affine 4-bit); listed as separate weight row.",
+    "extra_memory_gb": 0.0,
+    "memory_budget_gb": 14.0,
+    "peak_phys_footprint_gb_max": 10.744,
+    "within_memory_budget": true,
+    "cold_startup_s": {
+      "median": 1.0491,
+      "min": 1.0491,
+      "max": 1.0491,
+      "spread_pct": null,
+      "spread_flagged": false,
+      "n_repeats": 1
+    },
+    "weight_content_hashes": {
+      "bf52d44a54b81d44219833556849529ee96f09da673a38783dddc2e2eaf17881": "sha256:3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+    },
+    "bits": 4,
+    "quant_format": "mlx_q4"
+  },
+  "quality": {
+    "quality_class": "Unverified",
+    "reason": "no_reference_provided",
+    "positions_compared": 0,
+    "non_near_tie_flips": null,
+    "non_near_tie_flip_rate": null,
+    "task_accuracy": null,
+    "task_total": 0,
+    "task_sanity_passed": null
+  },
+  "host_busy_flagged": false,
+  "five_line_summary": {
+    "1_agent_session": {
+      "sessions_evaluated": 1,
+      "distinct_sessions": 1,
+      "any_void": false,
+      "any_template_differs": false,
+      "active_inference_wall_s": {
+        "median": 10.2492,
+        "min": 10.2492,
+        "max": 10.2492,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "ideal_hardware_wall_s": {
+        "median": 5.1782,
+        "min": 5.1782,
+        "max": 5.1782,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "headroom_pct": {
+        "median": 50.52,
+        "min": 50.52,
+        "max": 50.52,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "total_wall_s": {
+        "median": 10.3017,
+        "min": 10.3017,
+        "max": 10.3017,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "pause_total_s": {
+        "median": 0.0525,
+        "min": 0.0525,
+        "max": 0.0525,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      }
+    },
+    "2_swarm": {
+      "b2": {
+        "any_void": false,
+        "any_template_differs": false,
+        "swarm_wall_s": {
+          "median": 5.1985,
+          "min": 5.1985,
+          "max": 5.1985,
+          "spread_pct": null,
+          "spread_flagged": false,
+          "n_repeats": 1
+        }
+      }
+    },
+    "3_chat": {
+      "status": "smoke_only",
+      "any_void": false,
+      "any_template_differs": false,
+      "any_unverified_work": false,
+      "ttft_ms": {
+        "median": 50.04,
+        "min": 50.04,
+        "max": 50.04,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "e2e_user_tok_s": {
+        "median": 122.95,
+        "min": 122.95,
+        "max": 122.95,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "decode_user_tok_s": {
+        "median": 128.12,
+        "min": 128.12,
+        "max": 128.12,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "mean_effective_itl_ms": {
+        "median": 7.946,
+        "min": 7.946,
+        "max": 7.946,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "inter_chunk_stall_p99_ms": {
+        "median": 9.27,
+        "min": 9.27,
+        "max": 9.27,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "median_tokens_per_chunk": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "spread_pct": null,
+        "spread_flagged": false,
+        "n_repeats": 1
+      },
+      "single_stream_limit_diagnostic": {
+        "context_tokens": 97,
+        "bytes_per_token": 2511603232,
+        "weight_bytes": 2497300000,
+        "kv_bytes": 14303232,
+        "gdn_rw_bytes": 0,
+        "swa_bytes": 0,
+        "bw_bound_tok_s": 230.143,
+        "bound_kind": "single_stream_memory_bandwidth_bound",
+        "decode_limit_share_pct": 55.67,
+        "above_100pct_flag": null
+      }
+    },
+    "4_document": {
+      "8k": {
+        "any_void": false,
+        "any_template_differs": false,
+        "ttft_s": {
+          "median": 2.5649,
+          "min": 2.5649,
+          "max": 2.5649,
+          "spread_pct": null,
+          "spread_flagged": false,
+          "n_repeats": 1
+        },
+        "e2e_user_tok_s": {
+          "median": 26.73,
+          "min": 26.73,
+          "max": 26.73,
+          "spread_pct": null,
+          "spread_flagged": false,
+          "n_repeats": 1
+        },
+        "prefill_compute_estimate": {
+          "kind": "arithmetic_estimate_matmul_plus_attention",
+          "new_tokens": 7982,
+          "total_tokens": 7982,
+          "matmul_gflops": 58002.0,
+          "attention_gflops": 18789.53,
+          "estimated_compute_floor_s": 1.374,
+          "implied_efficiency_pct": 53.57
+        }
+      }
+    },
+    "5_load_curve": {
+      "chat": {
+        "b1": {
+          "concurrency": 1,
+          "status": "smoke_only",
+          "any_void": false,
+          "any_template_differs": false,
+          "any_unverified_work": false,
+          "tok_s_per_chip": {
+            "median": 117.78,
+            "min": 117.78,
+            "max": 117.78,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "bw_ceiling_diagnostic": {
+            "concurrency": 1,
+            "context_tokens": 99,
+            "bytes_per_token": 2511898144,
+            "bw_bound_chip_tok_s": 230.12,
+            "bound_kind": "multi_stream_memory_bandwidth_bound",
+            "bw_share_pct": 51.2
+          },
+          "e2e_user_tok_s": {
+            "median": 123.07,
+            "min": 123.07,
+            "max": 123.07,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "decode_user_tok_s": {
+            "median": 128.05,
+            "min": 128.05,
+            "max": 128.05,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "ttft_ms": {
+            "median": 48.95,
+            "min": 48.95,
+            "max": 48.95,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          }
+        },
+        "b2": {
+          "concurrency": 2,
+          "status": "smoke_only",
+          "any_void": false,
+          "any_template_differs": false,
+          "any_unverified_work": false,
+          "tok_s_per_chip": {
+            "median": 203.98,
+            "min": 203.98,
+            "max": 203.98,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "bw_ceiling_diagnostic": {
+            "concurrency": 2,
+            "context_tokens": 98,
+            "bytes_per_token": 1263100688,
+            "bw_bound_chip_tok_s": 457.63,
+            "bound_kind": "multi_stream_memory_bandwidth_bound",
+            "bw_share_pct": 44.6
+          },
+          "e2e_user_tok_s": {
+            "median": 104.09,
+            "min": 104.09,
+            "max": 104.09,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "decode_user_tok_s": {
+            "median": 109.6,
+            "min": 109.6,
+            "max": 109.6,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "ttft_ms": {
+            "median": 70.44,
+            "min": 70.44,
+            "max": 70.44,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          }
+        },
+        "b4": {
+          "concurrency": 4,
+          "status": "smoke_only",
+          "any_void": false,
+          "any_template_differs": false,
+          "any_unverified_work": false,
+          "tok_s_per_chip": {
+            "median": 362.94,
+            "min": 362.94,
+            "max": 362.94,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "bw_ceiling_diagnostic": {
+            "concurrency": 4,
+            "context_tokens": 96,
+            "bytes_per_token": 638480776,
+            "bw_bound_chip_tok_s": 905.32,
+            "bound_kind": "multi_stream_memory_bandwidth_bound",
+            "bw_share_pct": 40.1
+          },
+          "e2e_user_tok_s": {
+            "median": 92.49,
+            "min": 92.49,
+            "max": 92.49,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "decode_user_tok_s": {
+            "median": 98.56,
+            "min": 98.56,
+            "max": 98.56,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "ttft_ms": {
+            "median": 95.44,
+            "min": 95.44,
+            "max": 95.44,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          }
+        }
+      },
+      "doc_8k": {
+        "b1": {
+          "concurrency": 1,
+          "status": "ok",
+          "any_void": false,
+          "any_template_differs": false,
+          "any_unverified_work": false,
+          "tok_s_per_chip": {
+            "median": 28.59,
+            "min": 28.59,
+            "max": 28.59,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "bw_ceiling_diagnostic": null,
+          "e2e_user_tok_s": {
+            "median": 27.06,
+            "min": 27.06,
+            "max": 27.06,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "decode_user_tok_s": {
+            "median": 95.88,
+            "min": 95.88,
+            "max": 95.88,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "ttft_ms": {
+            "median": 2557.33,
+            "min": 2557.33,
+            "max": 2557.33,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          }
+        },
+        "b2": {
+          "concurrency": 2,
+          "status": "ok",
+          "any_void": false,
+          "any_template_differs": false,
+          "any_unverified_work": false,
+          "tok_s_per_chip": {
+            "median": 30.19,
+            "min": 30.19,
+            "max": 30.19,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "bw_ceiling_diagnostic": null,
+          "e2e_user_tok_s": {
+            "median": 14.14,
+            "min": 14.14,
+            "max": 14.14,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "decode_user_tok_s": {
+            "median": 23.45,
+            "min": 23.45,
+            "max": 23.45,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          },
+          "ttft_ms": {
+            "median": 2600.87,
+            "min": 2600.87,
+            "max": 2600.87,
+            "spread_pct": null,
+            "spread_flagged": false,
+            "n_repeats": 1
+          }
+        }
+      }
+    }
+  },
+  "public_meta": {
+    "hardware_id": "m5-max-64gb",
+    "hardware_name": "Mac Studio M5 Max (64 GB)",
+    "model_slug": "qwen3-4b",
+    "model_display": "Qwen3-4B-Instruct-2507 (4-bit)",
+    "engine_family": "llama_cpp",
+    "engine_label": "llama.cpp (Unsloth Q4_K_M GGUF)",
+    "hf_repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+    "notes": "llama-server Metal backend running Unsloth Q4_K_M GGUF weights.",
+    "provenance": "measured"
+  }
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-inference-bench"
+version = "0.1.0"
+description = "Open, reproducible, InferenceX-style benchmark for local AI inference engines"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+  "tokenizers>=0.19.0",
+]
+
+[project.scripts]
+local-inference-bench = "local_inference_bench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["local_inference_bench*"]
